@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import ColorWheelPicker from './ColorWheelPicker';
 
 const COLORS = [
   { name: 'Green', value: '#1b7a43' },
@@ -9,7 +10,7 @@ const COLORS = [
   { name: 'Rose', value: '#db2777' },
 ];
 
-export default function ProjectForm({ project, onSubmit, onCancel, submitLabel = 'Save Project' }) {
+export default function ProjectForm({ project, onSubmit, onCancel, onColorChange, submitLabel = 'Save Project' }) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [color, setColor] = useState(COLORS[0].value);
@@ -20,13 +21,24 @@ export default function ProjectForm({ project, onSubmit, onCancel, submitLabel =
     if (project) {
       setName(project.name || '');
       setDescription(project.description || '');
-      setColor(project.color || COLORS[0].value);
+      const initialColor = project.color || COLORS[0].value;
+      setColor(initialColor);
+      onColorChange?.(initialColor);
     } else {
       setName('');
       setDescription('');
       setColor(COLORS[0].value);
+      onColorChange?.(COLORS[0].value);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project]);
+
+  const handleColorChange = (nextColor) => {
+    setColor(nextColor);
+    if (/^#[0-9a-fA-F]{6}$/.test(nextColor)) {
+      onColorChange?.(nextColor);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -86,22 +98,11 @@ export default function ProjectForm({ project, onSubmit, onCancel, submitLabel =
         <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
           Accent Color
         </label>
-        <div className="flex gap-2">
-          {COLORS.map((c) => (
-            <button
-              key={c.value}
-              type="button"
-              onClick={() => setColor(c.value)}
-              style={{ backgroundColor: c.value }}
-              className={`h-7 w-7 rounded-full transition-all duration-150 cursor-pointer ${
-                color === c.value
-                  ? 'ring-2 ring-slate-400 ring-offset-2 scale-110'
-                  : 'hover:scale-105'
-              }`}
-              title={c.name}
-            />
-          ))}
-        </div>
+        <ColorWheelPicker
+          color={color}
+          onChange={handleColorChange}
+          presets={COLORS}
+        />
       </div>
 
       <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">

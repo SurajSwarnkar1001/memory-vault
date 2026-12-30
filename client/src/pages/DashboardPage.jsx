@@ -22,6 +22,7 @@ export default function DashboardPage({ onNavigate }) {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
+  const [modalAccentColor, setModalAccentColor] = useState('#1b7a43');
   const [viewMode, setViewMode] = useState(() => localStorage.getItem('projects_view_mode') || 'grid');
 
   const handleViewModeChange = (mode) => {
@@ -34,11 +35,13 @@ export default function DashboardPage({ onNavigate }) {
 
   const handleOpenCreateModal = () => {
     setEditingProject(null);
+    setModalAccentColor('#1b7a43');
     setIsModalOpen(true);
   };
 
   const handleOpenEditModal = (proj) => {
     setEditingProject(proj);
+    setModalAccentColor(proj.color || '#1b7a43');
     setIsModalOpen(true);
   };
 
@@ -205,6 +208,12 @@ export default function DashboardPage({ onNavigate }) {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={editingProject ? 'Edit Project' : 'New Project'}
+        maxWidth="max-w-lg"
+        accentColor={
+          editingProject && user && (editingProject.userId !== user.id && editingProject.userId !== user._id)
+            ? null
+            : modalAccentColor
+        }
       >
         {editingProject && user && (editingProject.userId !== user.id && editingProject.userId !== user._id) ? (
           <div className="space-y-4 pt-2">
@@ -225,6 +234,7 @@ export default function DashboardPage({ onNavigate }) {
             project={editingProject}
             onSubmit={handleFormSubmit}
             onCancel={() => setIsModalOpen(false)}
+            onColorChange={setModalAccentColor}
             submitLabel={editingProject ? 'Save Changes' : 'Create Project'}
           />
         )}
