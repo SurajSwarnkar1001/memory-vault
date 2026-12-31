@@ -1,0 +1,45 @@
+name: "DevSecOps Pipeline"
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  security:
+    name: "Security Review"
+    uses: SurajSwarnkar1001/devsecops-pipeline/.github/workflows/reusable-security.yml@61968be97b59a09dca21ac1c54529974e944a6ad
+    with:
+      fail_on_secrets: true
+      fail_on_critical: true
+      max_high_vulnerabilities: 0
+      fail_on_semgrep_error: true
+      upload_sarif: true
+
+  dependency-audit:
+    name: "Dependency Audit"
+    uses: SurajSwarnkar1001/devsecops-pipeline/.github/workflows/reusable-dependency-audit.yml@61968be97b59a09dca21ac1c54529974e944a6ad
+    with:
+      fail_on_critical: true
+      max_high_vulnerabilities: 0
+      upload_sarif: true
+
+  code-quality:
+    name: "Code Quality"
+    uses: SurajSwarnkar1001/devsecops-pipeline/.github/workflows/reusable-quality.yml@61968be97b59a09dca21ac1c54529974e944a6ad
+    with:
+      run_tests: true
+      run_build: true
+      fail_on_quality_error: true
